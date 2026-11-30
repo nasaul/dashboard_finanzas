@@ -23,6 +23,8 @@ yfinance ──► ingest ──► data/finanzas.duckdb ──► app (Streamli
 
 - La ingesta es la única que llama a la API y escribe en DuckDB.
 - El dashboard solo lee DuckDB; nunca llama a la API directamente.
+- El dashboard abre DuckDB con `read_only=True` y cierra la conexión al terminar cada consulta (DuckDB no permite que un proceso escriba mientras otro tiene el archivo abierto).
+- La ruta de la base se define en una sola constante, relativa a la raíz del repo; quien escribe crea `data/` si no existe.
 
 ## Estructura
 
@@ -36,7 +38,7 @@ data/                     # base de datos local (ignorada)
 ## Comandos
 
 ```bash
-uv sync                      # instala dependencias
+uv sync --locked             # instala dependencias sin modificar uv.lock
 uv run pytest                # tests
 uv run ruff check .          # lint
 uv run ruff format .         # formato
